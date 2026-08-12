@@ -2,6 +2,41 @@
 
 This directory is repository-only and never enters the npm package.
 
+## Full published-package run
+
+`npm-full.js` runs the complete pinned Terminal-Bench 2.1 dataset using the
+public npm package rather than a local checkout:
+
+- `terminal-bench/terminal-bench-2-1` at dataset digest
+  `sha256:7d7bdc1cbedad549fc1140404bd4dc45e5fd0ea7c4186773687d177ad3a0699a`;
+- all 89 tasks, four repeats each, for 356 valid trials;
+- `@linger-alpha/cca@0.2.0` installed from npm with its expected registry
+  integrity recorded per trial;
+- Codex CLI 0.147.0 with `gpt-5.6-luna` and `max` reasoning;
+- two concurrent Docker trials by default, configurable from one to four.
+
+The runner reads Codex's final token counter directly into each Harbor
+`result.json`. It retains only the task result, verifier output, package
+metadata, and aggregate CCA gain counters. Agent sessions, trajectories, raw
+Tool Results, and fallback files are removed after each trial. Explicit
+external-network failures are marked `infra_failed` and do not satisfy one of
+the four required repeats.
+
+```sh
+node research/benchmark/npm-full.js plan \
+  --repeats 4 \
+  --concurrency 2 \
+  --out research/artifacts/terminal-bench-2.1-full-npm-0.2.0-4x-plan.json
+
+node research/benchmark/npm-full.js run \
+  --plan research/artifacts/terminal-bench-2.1-full-npm-0.2.0-4x-plan.json \
+  --continue-on-error
+
+node research/benchmark/npm-full.js report \
+  --plan research/artifacts/terminal-bench-2.1-full-npm-0.2.0-4x-plan.json \
+  --out research/artifacts/terminal-bench-2.1-full-npm-0.2.0-4x-report.json
+```
+
 ## 0.2.0-rc.1 paired 10 × 4 experiment
 
 The prerelease experiment compares no compression with the commit-pinned
